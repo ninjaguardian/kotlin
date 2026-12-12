@@ -42,7 +42,7 @@ internal class FirAnonymousFunctionImpl(
     override var returnTypeRef: FirTypeRef,
     override var receiverParameter: FirReceiverParameter?,
     override var deprecationsProvider: DeprecationsProvider,
-    override val dispatchReceiverType: ConeSimpleKotlinType?,
+    override var dispatchReceiverType: ConeSimpleKotlinType?,
     override var contextParameters: MutableOrEmptyList<FirValueParameter>,
     override var controlFlowGraphReference: FirControlFlowGraphReference?,
     override val valueParameters: MutableList<FirValueParameter>,
@@ -163,6 +163,10 @@ internal class FirAnonymousFunctionImpl(
 
     override fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider) {
         deprecationsProvider = newDeprecationsProvider
+    }
+
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {
+        dispatchReceiverType = newDispatchReceiverType
     }
 
     override fun replaceContextParameters(newContextParameters: List<FirValueParameter>) {

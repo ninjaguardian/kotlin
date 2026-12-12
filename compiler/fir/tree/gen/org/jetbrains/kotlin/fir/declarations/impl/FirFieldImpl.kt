@@ -39,7 +39,7 @@ class FirFieldImpl @FirImplementationDetail constructor(
     override var status: FirCallableDeclarationStatus,
     override var returnTypeRef: FirTypeRef,
     override var deprecationsProvider: DeprecationsProvider,
-    override val dispatchReceiverType: ConeSimpleKotlinType?,
+    override var dispatchReceiverType: ConeSimpleKotlinType?,
     override val name: Name,
     override var initializer: FirExpression?,
     override val isVar: Boolean,
@@ -157,6 +157,10 @@ class FirFieldImpl @FirImplementationDetail constructor(
 
     override fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider) {
         deprecationsProvider = newDeprecationsProvider
+    }
+
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {
+        dispatchReceiverType = newDispatchReceiverType
     }
 
     override fun replaceContextParameters(newContextParameters: List<FirValueParameter>) {}

@@ -148,6 +148,10 @@ class FirSyntheticPropertyAccessor @FirImplementationDetail internal constructor
         notSupported()
     }
 
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {
+        notSupported()
+    }
+
     override fun replaceValueParameters(newValueParameters: List<FirValueParameter>) {
         notSupported()
     }

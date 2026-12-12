@@ -42,7 +42,7 @@ internal class FirNamedFunctionImpl(
     override var receiverParameter: FirReceiverParameter?,
     override var deprecationsProvider: DeprecationsProvider,
     override val containerSource: DeserializedContainerSource?,
-    override val dispatchReceiverType: ConeSimpleKotlinType?,
+    override var dispatchReceiverType: ConeSimpleKotlinType?,
     override var contextParameters: MutableOrEmptyList<FirValueParameter>,
     override val valueParameters: MutableList<FirValueParameter>,
     override var body: FirBlock?,
@@ -147,6 +147,10 @@ internal class FirNamedFunctionImpl(
 
     override fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider) {
         deprecationsProvider = newDeprecationsProvider
+    }
+
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {
+        dispatchReceiverType = newDispatchReceiverType
     }
 
     override fun replaceContextParameters(newContextParameters: List<FirValueParameter>) {

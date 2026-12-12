@@ -192,6 +192,8 @@ class FirJavaValueParameter @FirImplementationDetail constructor(
 
     }
 
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {}
+
     override fun replaceInitializer(newInitializer: FirExpression?) {
     }
 

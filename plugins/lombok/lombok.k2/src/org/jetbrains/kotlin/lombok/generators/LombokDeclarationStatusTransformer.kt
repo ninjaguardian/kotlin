@@ -10,12 +10,15 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.java.JavaVisibilities
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.containingClassForStaticMemberAttr
 import org.jetbrains.kotlin.fir.copy
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.extensions.FirStatusTransformerExtension
 import org.jetbrains.kotlin.fir.java.declarations.FirJavaClass
 import org.jetbrains.kotlin.fir.java.declarations.FirJavaConstructor
 import org.jetbrains.kotlin.fir.java.declarations.FirJavaField
+import org.jetbrains.kotlin.fir.java.declarations.FirJavaMethod
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.lombok.LombokNames
@@ -28,7 +31,10 @@ class LombokDeclarationStatusTransformer(session: FirSession) : FirStatusTransfo
     private val requiredArgsConstructorPart = RequiredArgsConstructorGeneratorPart(session)
 
     override fun needTransformStatus(declaration: FirDeclaration): Boolean {
-        return declaration is FirJavaField || declaration is FirJavaClass || declaration is FirJavaConstructor ||
+        return declaration is FirJavaField ||
+                declaration is FirJavaMethod ||
+                declaration is FirJavaClass ||
+                declaration is FirJavaConstructor ||
                 declaration is FirConstructor && declaration.isPrimary
     }
 
@@ -40,6 +46,15 @@ class LombokDeclarationStatusTransformer(session: FirSession) : FirStatusTransfo
     ): FirCallableDeclarationStatus {
         if (containingClass == null) return status
         val lombokService = session.lombokService
+
+        if (lombokService.getUtilityClass(containingClass) != null) {
+            if (status.isStatic)
+                return status
+            field.containingClassForStaticMemberAttr = containingClass.toLookupTag()
+            field.replaceDispatchReceiverType(null)
+            return status.copy(isStatic = true)
+        }
+
         val fieldDefaults = lombokService.getFieldDefaults(containingClass)
         val visibility = when {
             status.visibility != JavaVisibilities.PackageVisibility -> null
@@ -53,19 +68,38 @@ class LombokDeclarationStatusTransformer(session: FirSession) : FirStatusTransfo
         return status.copy(visibility = visibility)
     }
 
+    override fun transformFunctionStatus(
+        status: FirCallableDeclarationStatus,
+        function: FirNamedFunction,
+        containingClass: FirClassLikeSymbol<*>?,
+        isLocal: Boolean
+    ): FirCallableDeclarationStatus {
+        if (
+            containingClass == null ||
+            status.isStatic ||
+            session.lombokService.getUtilityClass(containingClass) == null
+        ) return status
+
+        function.containingClassForStaticMemberAttr = containingClass.toLookupTag()
+        function.replaceDispatchReceiverType(null)
+        return status.copy(isStatic = true)
+    }
+
     override fun transformClassStatus(
         status: FirClassLikeDeclarationStatus,
         regularClass: FirRegularClass,
         containingClass: FirClassLikeSymbol<*>?,
         isLocal: Boolean,
     ): FirClassLikeDeclarationStatus {
-        return if (session.lombokService.getValue(regularClass.symbol) != null &&
-            status.modality != Modality.FINAL
-        ) {
-            status.copy(modality = Modality.FINAL)
-        } else {
-            status
-        }
+        val isValue = session.lombokService.getValue(regularClass.symbol) != null
+        val isUtilityClass = session.lombokService.getUtilityClass(regularClass.symbol) != null
+        val isInUtilityClass = containingClass != null &&
+                session.lombokService.getUtilityClass(containingClass) != null
+
+        return status.copy(
+            modality = if (isValue || isUtilityClass) Modality.FINAL else status.modality,
+            isInner = status.isInner && !isUtilityClass && !isInUtilityClass
+        )
     }
 
     override fun transformConstructorStatus(
@@ -76,27 +110,48 @@ class LombokDeclarationStatusTransformer(session: FirSession) : FirStatusTransfo
     ): FirCallableDeclarationStatus {
         if (containingClass !is FirClassSymbol) return status
 
-        val isHidden = if (constructor is FirJavaConstructor) {
-            when {
-                // Only hide synthetic constructors (default no-args from Java analysis), not user-declared ones:
-                // Lombok never hides explicit constructors.
-                constructor.source?.kind !is KtFakeSourceElementKind.ImplicitConstructor -> false
-                containingClass.hasConstructorHiddenByStaticFactory(constructor) -> true
-                constructor.valueParameters.isEmpty() -> containingClass.hasDefaultConstructorHiddenByConstructorWithArgs()
-                else -> false
-            }
-        } else {
-            // The static factory of a Kotlin class delegates to its primary constructor, which it then stands in for,
-            // as the constructor generated for a Java class does. Only once it is actually generated, though, or the
-            // class could not be constructed at all.
-            constructor.isPrimary && requiredArgsConstructorPart.generatesStaticFactory(containingClass)
+        if (constructor !is FirJavaConstructor) {
+            if (
+                status.visibility != Visibilities.Private &&
+                // The static factory of a Kotlin class delegates to its primary constructor, which it then stands in for,
+                // as the constructor generated for a Java class does. Only once it is actually generated, though, or the
+                // class could not be constructed at all.
+                constructor.isPrimary && requiredArgsConstructorPart.generatesStaticFactory(containingClass)
+            ) return status.copy(visibility = Visibilities.Private)
+
+            return status
         }
 
-        return if (isHidden) {
-            status.copy(visibility = Visibilities.Private)
+        val lombokService = session.lombokService
+        val isUtilityClass = lombokService.getUtilityClass(containingClass) != null
+
+        val isStatic = status.isStatic || if (
+            isUtilityClass ||
+            containingClass.getContainingClassSymbol()
+                ?.let { lombokService.getUtilityClass(it) } != null
+        ) {
+            constructor.containingClassForStaticMemberAttr = containingClass.toLookupTag()
+            constructor.replaceDispatchReceiverType(null)
+            true
         } else {
-            status
+            false
         }
+
+        val isHidden = when {
+            status.visibility == Visibilities.Private -> true
+            // Only hide synthetic constructors (default no-args from Java analysis), not user-declared ones:
+            // Lombok never hides explicit constructors.
+            constructor.source?.kind !is KtFakeSourceElementKind.ImplicitConstructor -> false
+            isUtilityClass -> true
+            containingClass.hasConstructorHiddenByStaticFactory(constructor) -> true
+            constructor.valueParameters.isEmpty() -> containingClass.hasDefaultConstructorHiddenByConstructorWithArgs()
+            else -> false
+        }
+
+        return status.copy(
+            isStatic = isStatic,
+            visibility = if (isHidden) Visibilities.Private else status.visibility
+        )
     }
 
     private fun FirClassSymbol<*>.hasConstructorHiddenByStaticFactory(constructor: FirConstructor): Boolean {

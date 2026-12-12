@@ -170,6 +170,8 @@ internal class FirDefaultSetterValueParameter(
         deprecationsProvider = newDeprecationsProvider
     }
 
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {}
+
     override fun replaceContextParameters(newContextParameters: List<FirValueParameter>) {}
 
     override fun replaceInitializer(newInitializer: FirExpression?) {}

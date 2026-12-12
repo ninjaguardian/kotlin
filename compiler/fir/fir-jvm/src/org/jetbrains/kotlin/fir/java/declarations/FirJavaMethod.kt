@@ -50,7 +50,7 @@ class FirJavaMethod @FirImplementationDetail constructor(
     private val originalStatus: FirResolvedCallableDeclarationStatusImpl,
     override val symbol: FirNamedFunctionSymbol,
     val annotationList: FirJavaAnnotationList,
-    override val dispatchReceiverType: ConeSimpleKotlinType?,
+    override var dispatchReceiverType: ConeSimpleKotlinType?,
     val containingClassSymbol: FirClassSymbol<*>,
 ) : FirNamedFunction() {
     init {
@@ -170,6 +170,10 @@ class FirJavaMethod @FirImplementationDetail constructor(
 
     override fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider) {
         deprecationsProvider = newDeprecationsProvider
+    }
+
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {
+        dispatchReceiverType = newDispatchReceiverType
     }
 
     override fun replaceControlFlowGraphReference(newControlFlowGraphReference: FirControlFlowGraphReference?) {

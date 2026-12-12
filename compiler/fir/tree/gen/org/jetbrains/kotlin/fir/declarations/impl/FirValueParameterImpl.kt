@@ -166,6 +166,8 @@ internal class FirValueParameterImpl(
 
     override fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider) {}
 
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {}
+
     override fun replaceContextParameters(newContextParameters: List<FirValueParameter>) {}
 
     override fun replaceInitializer(newInitializer: FirExpression?) {}

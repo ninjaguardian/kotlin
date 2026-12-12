@@ -56,8 +56,9 @@ abstract class FirDefaultPropertyAccessor(
     isGetter,
     annotations = MutableOrEmptyList.empty(),
 ) {
-    override val dispatchReceiverType: ConeSimpleKotlinType?
+    override var dispatchReceiverType: ConeSimpleKotlinType?
         get() = propertySymbol.dispatchReceiverType
+        set(_) {}
 
     final override var body: FirBlock?
         get() = null

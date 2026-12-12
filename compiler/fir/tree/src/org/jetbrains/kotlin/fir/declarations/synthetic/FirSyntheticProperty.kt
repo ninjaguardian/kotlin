@@ -166,6 +166,10 @@ class FirSyntheticProperty @FirImplementationDetail internal constructor(
         notSupported()
     }
 
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {
+        notSupported()
+    }
+
     override fun replaceControlFlowGraphReference(newControlFlowGraphReference: FirControlFlowGraphReference?) {
         notSupported()
     }

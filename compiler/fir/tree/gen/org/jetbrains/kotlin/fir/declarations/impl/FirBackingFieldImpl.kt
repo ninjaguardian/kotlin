@@ -151,6 +151,8 @@ open class FirBackingFieldImpl @FirImplementationDetail constructor(
 
     override fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider) {}
 
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {}
+
     override fun replaceContextParameters(newContextParameters: List<FirValueParameter>) {}
 
     override fun replaceDelegate(newDelegate: FirExpression?) {}

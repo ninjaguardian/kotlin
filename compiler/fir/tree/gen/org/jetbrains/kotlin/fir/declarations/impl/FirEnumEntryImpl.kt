@@ -157,6 +157,8 @@ internal class FirEnumEntryImpl(
         deprecationsProvider = newDeprecationsProvider
     }
 
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {}
+
     override fun replaceContextParameters(newContextParameters: List<FirValueParameter>) {}
 
     override fun replaceInitializer(newInitializer: FirExpression?) {

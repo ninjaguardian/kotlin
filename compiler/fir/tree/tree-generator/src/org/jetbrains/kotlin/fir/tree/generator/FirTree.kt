@@ -118,7 +118,7 @@ object FirTree : AbstractFirTreeBuilder() {
         }
         +referencedSymbol(callableSymbolType.withArgs(callableDeclaration))
         +field("containerSource", type<DeserializedContainerSource>(), nullable = true)
-        +field("dispatchReceiverType", coneSimpleKotlinTypeType, nullable = true)
+        +field("dispatchReceiverType", coneSimpleKotlinTypeType, nullable = true, withReplace = true)
         +listField(name = "contextParameters", valueParameter, useMutableOrEmpty = true, withReplace = true, withTransform = true)
     }
 

@@ -43,7 +43,7 @@ class FirJavaConstructor @FirImplementationDetail constructor(
     override val typeParameters: MutableList<FirTypeParameterRef>,
     private val annotationList: FirJavaAnnotationList,
     private val originalStatus: FirResolvedCallableDeclarationStatusImpl,
-    override val dispatchReceiverType: ConeSimpleKotlinType?,
+    override var dispatchReceiverType: ConeSimpleKotlinType?,
     private val containingClassSymbol: FirClassSymbol<*>,
 ) : FirConstructor() {
     override val receiverParameter: FirReceiverParameter? get() = null
@@ -172,6 +172,10 @@ class FirJavaConstructor @FirImplementationDetail constructor(
 
     override fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider) {
         deprecationsProvider = newDeprecationsProvider
+    }
+
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {
+        dispatchReceiverType = newDispatchReceiverType
     }
 
     override fun replaceContextParameters(newContextParameters: List<FirValueParameter>) {

@@ -74,6 +74,8 @@ sealed class FirCallableDeclaration : FirMemberDeclaration() {
 
     abstract fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider)
 
+    abstract fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?)
+
     abstract fun replaceContextParameters(newContextParameters: List<FirValueParameter>)
 
     abstract override fun <D> transformAnnotations(transformer: FirTransformer<D>, data: D): FirCallableDeclaration

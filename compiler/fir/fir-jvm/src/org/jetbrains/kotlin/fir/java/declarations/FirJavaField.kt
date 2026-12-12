@@ -44,7 +44,7 @@ class FirJavaField @FirImplementationDetail constructor(
     lazyInitializer: Lazy<FirExpression?>,
     lazyHasConstantInitializer: Lazy<Boolean>,
     lazyHasInitializer: Lazy<Boolean>,
-    override val dispatchReceiverType: ConeSimpleKotlinType?,
+    override var dispatchReceiverType: ConeSimpleKotlinType?,
     override val attributes: FirDeclarationAttributes,
     private val containingClassSymbol: FirClassSymbol<*>,
 ) : FirField() {
@@ -195,6 +195,10 @@ class FirJavaField @FirImplementationDetail constructor(
 
     override fun replaceReceiverParameter(newReceiverParameter: FirReceiverParameter?) {}
     override fun replaceDeprecationsProvider(newDeprecationsProvider: DeprecationsProvider) {}
+
+    override fun replaceDispatchReceiverType(newDispatchReceiverType: ConeSimpleKotlinType?) {
+        dispatchReceiverType = newDispatchReceiverType
+    }
 
     override fun <D> transformDelegate(transformer: FirTransformer<D>, data: D): FirField {
         return this
